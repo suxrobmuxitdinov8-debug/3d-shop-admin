@@ -12,6 +12,6 @@ export const adminApi = {
   deleteProduct: (id: number) => adminReq(`/api/admin/products/${id}`, { method: "DELETE" }),
   news: () => adminReq<any[]>("/api/admin/news"),
   createNews: (b: any) => adminReq("/api/admin/news", { method: "POST", body: JSON.stringify(b) }),
-  setStatus: (orders_open: boolean) => adminReq("/api/admin/store-status", { method: "POST", body: JSON.stringify({ orders_open }) }),
+  setStatus: (orders_open: boolean) => adminReq<{orders_open: boolean}>("/api/admin/store-status", { method: "POST", body: JSON.stringify({ orders_open }) }),
   analytics: () => adminReq<any>("/api/admin/analytics"),
 };
