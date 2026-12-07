@@ -1,4 +1,4 @@
-import React from "react";
+import * as React from "react";
 import { useState } from "react";
 import Products from "./pages/Products";
 import News from "./pages/News";
