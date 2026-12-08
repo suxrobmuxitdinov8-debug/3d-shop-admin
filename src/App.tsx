@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useState } from "react";
 import Products from "./pages/Products";
+import Dashboard from "./pages/Dashboard";
 import News from "./pages/News";
 import Settings from "./pages/Settings";
 import Analytics from "./pages/Analytics";
@@ -25,7 +26,7 @@ const S = {
 export default function App() {
   const [auth, setAuth] = useState(!!localStorage.getItem("adminSecret"));
   const [key, setKey] = useState("");
-  const [tab, setTab] = useState("orders");
+  const [tab, setTab] = useState("dashboard");
 
   if (!auth) return (
     <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", background: "#f3f4f6" }}>
@@ -41,9 +42,9 @@ export default function App() {
     <div style={S.layout}>
       <div style={S.sidebar}>
         <div style={S.logo}>3D Shop Admin</div>
-        {["orders", "products", "users", "settings", "news", "analytics"].map(t => (
+        {["dashboard", "orders", "products", "users", "settings", "news", "analytics"].map(t => (
           <div key={t} onClick={() => setTab(t)} style={S.navItem(tab === t)}>
-            {t === "orders" ? "Заказы" : t === "products" ? "Товары" : t === "users" ? "Клиенты" : t === "settings" ? "Настройки" : t === "news" ? "Новости" : "Аналитика"}
+            {t === "dashboard" ? "Дашборд" : t === "orders" ? "Заказы" : t === "products" ? "Товары" : t === "users" ? "Клиенты" : t === "settings" ? "Настройки" : t === "news" ? "Новости" : "Аналитика"}
           </div>
         ))}
         <div style={{ marginTop: "auto", padding: 20 }}>
@@ -51,6 +52,7 @@ export default function App() {
         </div>
       </div>
       <div style={S.main}>
+        {tab === "dashboard" && <Dashboard S={S} />}
         {tab === "orders" && <Orders S={S} />}
         {tab === "products" && <Products S={S} />}
         {tab === "users" && <Users S={S} />}

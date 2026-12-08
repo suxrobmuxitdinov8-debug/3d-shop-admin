@@ -17,5 +17,7 @@ export const adminApi = {
   rateUser: (id: number, rating: number) => adminReq(`/api/admin/users/${id}/rate`, { method: "POST", body: JSON.stringify({ rating }) }),
   getStatus: () => fetch(`${API}/api/products/meta/status`).then(r => r.json()),
   setStatus: (orders_open: boolean, available_colors: string) => adminReq("/api/admin/store-status", { method: "POST", body: JSON.stringify({ orders_open, available_colors }) }),
-  analytics: () => adminReq<any>("/api/admin/analytics"),
+  dashboard: () => adminReq<any>("/api/admin/dashboard"),
+  chart: () => adminReq<any[]>("/api/admin/chart"),
+  exportOrders: () => `${API}/api/admin/export/orders`
 };
