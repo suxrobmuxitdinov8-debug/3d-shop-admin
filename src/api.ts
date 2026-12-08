@@ -18,6 +18,7 @@ export const adminApi = {
   getStatus: () => fetch(`${API}/api/products/meta/status`).then(r => r.json()),
   setStatus: (orders_open: boolean, available_colors: string) => adminReq("/api/admin/store-status", { method: "POST", body: JSON.stringify({ orders_open, available_colors }) }),
   dashboard: () => adminReq<any>("/api/admin/dashboard"),
+  analytics: () => adminReq<any>("/api/admin/analytics"),
   chart: () => adminReq<any[]>("/api/admin/chart"),
   exportOrders: () => `${API}/api/admin/export/orders`
 };
