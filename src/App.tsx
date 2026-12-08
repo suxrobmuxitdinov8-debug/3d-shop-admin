@@ -7,6 +7,8 @@ import Analytics from "./pages/Analytics";
 import Orders from "./pages/Orders";
 import Users from "./pages/Users";
 import Dashboard from "./pages/Dashboard";
+import Filaments from "./pages/Filaments";
+import Promos from "./pages/Promos";
 
 const S = {
   layout: { display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" } as React.CSSProperties,
@@ -20,7 +22,8 @@ const S = {
   input: { width: "100%", padding: 10, border: "1px solid #d1d5db", borderRadius: 6, marginBottom: 10, boxSizing: "border-box" as const },
   table: { width: "100%", borderCollapse: "collapse" as const },
   th: { textAlign: "left" as const, padding: 12, borderBottom: "2px solid #e5e7eb", color: "#6b7280", fontSize: 14 },
-  td: { padding: 12, borderBottom: "1px solid #e5e7eb", fontSize: 14 }
+  td: { padding: 12, borderBottom: "1px solid #e5e7eb", fontSize: 14 },
+  badge: (color: string): React.CSSProperties => ({ background: color, color: "#fff", padding: "4px 8px", borderRadius: 4, fontSize: 12, fontWeight: 600 })
 };
 
 export default function App() {
@@ -42,9 +45,9 @@ export default function App() {
     <div style={S.layout}>
       <div style={S.sidebar}>
         <div style={S.logo}>3D Shop Admin</div>
-        {["dashboard", "orders", "products", "users", "settings", "news", "analytics"].map(t => (
+        {["dashboard", "orders", "products", "users", "filaments", "promos", "settings", "news", "analytics"].map(t => (
           <div key={t} onClick={() => setTab(t)} style={S.navItem(tab === t)}>
-            {t === "dashboard" ? "Дашборд" : t === "orders" ? "Заказы" : t === "products" ? "Товары" : t === "users" ? "Клиенты" : t === "settings" ? "Настройки" : t === "news" ? "Новости" : "Аналитика"}
+            {t === "dashboard" ? "Дашборд" : t === "orders" ? "Заказы" : t === "products" ? "Товары" : t === "users" ? "Клиенты" : t === "filaments" ? "Филамент" : t === "promos" ? "Промокоды" : t === "settings" ? "Настройки" : t === "news" ? "Новости" : "Аналитика"}
           </div>
         ))}
         <div style={{ marginTop: "auto", padding: 20 }}>
@@ -56,6 +59,8 @@ export default function App() {
         {tab === "orders" && <Orders S={S} />}
         {tab === "products" && <Products S={S} />}
         {tab === "users" && <Users S={S} />}
+        {tab === "filaments" && <Filaments S={S} />}
+        {tab === "promos" && <Promos S={S} />}
         {tab === "settings" && <Settings S={S} />}
         {tab === "news" && <News S={S} />}
         {tab === "analytics" && <Analytics S={S} />}
