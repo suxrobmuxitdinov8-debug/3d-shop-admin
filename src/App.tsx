@@ -1,12 +1,12 @@
 import * as React from "react";
 import { useState } from "react";
 import Products from "./pages/Products";
-import Dashboard from "./pages/Dashboard";
 import News from "./pages/News";
 import Settings from "./pages/Settings";
 import Analytics from "./pages/Analytics";
 import Orders from "./pages/Orders";
 import Users from "./pages/Users";
+import Dashboard from "./pages/Dashboard";
 
 const S = {
   layout: { display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" } as React.CSSProperties,
