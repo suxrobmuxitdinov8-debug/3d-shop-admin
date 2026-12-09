@@ -9,8 +9,6 @@ export const adminApi = {
   products: () => adminReq<any[]>("/api/admin/products"),
   createProduct: (b: any) => adminReq<any>("/api/admin/products", { method: "POST", body: JSON.stringify(b) }),
   deleteProduct: (id: number) => adminReq<any>(`/api/admin/products/${id}`, { method: "DELETE" }),
-  news: () => adminReq<any[]>("/api/admin/news"),
-  createNews: (b: any) => adminReq<any>("/api/admin/news", { method: "POST", body: JSON.stringify(b) }),
   orders: () => adminReq<any[]>("/api/admin/orders"),
   updateOrder: (id: number, b: any) => adminReq(`/api/admin/orders/${id}`, { method: "PUT", body: JSON.stringify(b) }),
   cancelOrder: (id: number) => adminReq(`/api/admin/orders/${id}/cancel`, { method: "PUT" }),
@@ -25,4 +23,5 @@ export const adminApi = {
   analytics: () => adminReq<any>("/api/admin/analytics"),
   getStatus: () => fetch(`${API}/api/products/meta/status`).then(r => r.json()),
   setStatus: (b: any) => adminReq("/api/admin/store-status", { method: "POST", body: JSON.stringify(b) }),
+  exportOrders: () => `${API}/api/admin/export/orders`,
 };
