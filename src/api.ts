@@ -24,4 +24,6 @@ export const adminApi = {
   getStatus: () => fetch(`${API}/api/products/meta/status`).then(r => r.json()),
   setStatus: (b: any) => adminReq("/api/admin/store-status", { method: "POST", body: JSON.stringify(b) }),
   exportOrders: () => `${API}/api/admin/export/orders`,
+  news: () => adminReq<any[]>("/api/admin/news"),
+  createNews: (b: any) => adminReq<any>("/api/admin/news", { method: "POST", body: JSON.stringify(b) }),
 };
