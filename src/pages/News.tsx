@@ -1,22 +1,21 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../api";
-export default function News({ S }: any) {
+export default function News() {
   const [list, setList] = useState<any[]>([]);
-  const [title, setTitle] = useState(""); const [body, setBody] = useState("");
+  const [form, setForm] = useState({ title: "", body: "" });
   const load = () => adminApi.news().then(setList);
   useEffect(() => { load(); }, []);
-  const create = async () => { await adminApi.createNews({ title, body, is_published: true }); setTitle(""); setBody(""); load(); };
+  const create = async () => { await adminApi.createNews(form); setForm({ title: "", body: "" }); load(); };
   return (
     <div>
       <h1 style={{ marginBottom: 20 }}>Новости</h1>
-      <div style={S.card}>
-        <h3>Добавить новость</h3>
-        <input placeholder="Заголовок" value={title} onChange={e=>setTitle(e.target.value)} style={S.input} />
-        <textarea placeholder="Текст" value={body} onChange={e=>setBody(e.target.value)} style={{...S.input, height: 80}} />
-        <button onClick={create} style={S.btn}>Опубликовать</button>
+      <div style={{ background: "#fff", padding: 20, borderRadius: 12, marginBottom: 20 }}>
+        <input placeholder="Заголовок" value={form.title} onChange={e=>setForm({...form, title: e.target.value})} style={{ padding: 10, border: "1px solid #e2e8f0", borderRadius: 8, width: "100%", marginBottom: 8 }} />
+        <textarea placeholder="Текст" value={form.body} onChange={e=>setForm({...form, body: e.target.value})} style={{ padding: 10, border: "1px solid #e2e8f0", borderRadius: 8, width: "100%", height: 80, marginBottom: 8 }} />
+        <button onClick={create} style={{ padding: 10, background: "#4f46e5", color: "#fff", border: 0, borderRadius: 8, cursor: "pointer" }}>Опубликовать</button>
       </div>
-      <div style={S.card}>
-        {list.map(n => <div key={n.id} style={{ borderBottom: "1px solid #eee", paddingBottom: 10, marginBottom: 10 }}><b>{n.title}</b><div style={{ fontSize: 14, color: "#666" }}>{n.body}</div></div>)}
+      <div style={{ background: "#fff", padding: 20, borderRadius: 12 }}>
+        {list.map(n => <div key={n.id} style={{ borderBottom: "1px solid #e2e8f0", padding: 12 }}><b>{n.title}</b><p style={{ margin: "4px 0 0", color: "#64748b" }}>{n.body}</p></div>)}
       </div>
     </div>
   );

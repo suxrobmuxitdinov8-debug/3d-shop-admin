@@ -1,22 +1,18 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../api";
-export default function Analytics({ S }: any) {
-  const [d, setD] = useState<any>(null);
-  const [err, setErr] = useState("");
-  useEffect(() => { adminApi.analytics().then(setD).catch(e=>setErr(e.message)); }, []);
-  if (err) return <div style={{color:"red"}}>{err}</div>;
-  if (!d) return <div>Загрузка...</div>;
+export default function Analytics() {
+  const [data, setData] = useState<any[]>([]);
+  useEffect(() => { adminApi.chart().then(setData).catch(()=>{}); }, []);
   return (
     <div>
       <h1 style={{ marginBottom: 20 }}>Аналитика</h1>
-      <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16, marginBottom:20}}>
-        <div style={{...S.card, padding:20}}><div style={{fontSize:13, color:"#666"}}>Всего заказов</div><div style={{fontSize:28, fontWeight:700}}>{d.total_orders}</div></div>
-        <div style={{...S.card, padding:20}}><div style={{fontSize:13, color:"#666"}}>Выручка (всего)</div><div style={{fontSize:28, fontWeight:700}}>{Number(d.total_revenue).toLocaleString()}</div></div>
-        <div style={{...S.card, padding:20}}><div style={{fontSize:13, color:"#666"}}>Новых заказов</div><div style={{fontSize:28, fontWeight:700}}>{d.new_orders}</div></div>
-      </div>
-      <h3>Топ товаров</h3>
-      <div style={S.card}>
-        {d.top_products.map((p: any) => <div key={p.id} style={{padding:10, borderBottom:"1px solid #eee"}}>{p.title} — <b>{p.sales}</b> продаж ({p.currency})</div>)}
+      <div style={{ background: "#fff", padding: 20, borderRadius: 12 }}>
+        <h3>Выручка за 7 дней</h3>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 200, marginTop: 20 }}>
+          {data.map((d, i) => (
+            <div key={i} style={{ flex: 1, background: "#4f46e5", height: `${Math.min(100, (d.value / Math.max(...data.map((x:any) => x.value || 1))) * 100)}%`, borderRadius: 4, minHeight: 4 }} title={`${d.date}: ${d.value}`} />
+          ))}
+        </div>
       </div>
     </div>
   );

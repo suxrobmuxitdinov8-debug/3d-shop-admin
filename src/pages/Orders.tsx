@@ -1,38 +1,35 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../api";
 import Modal from "../components/Modal";
-
 const STATUSES = [
-  { k: "new", label: "Новые", color: "#3b82f6" }, { k: "confirmed", label: "В работе", color: "#eab308" },
-  { k: "printing", label: "Печать", color: "#a855f7" }, { k: "shipped", label: "Отправлены", color: "#06b6d4" },
-  { k: "done", label: "Выполнены", color: "#22c55e" }, { k: "cancelled", label: "Отменены", color: "#ef4444" }
+  { k: "new", label: "Новые", color: "#3b82f6" },
+  { k: "confirmed", label: "Подтвержденные", color: "#eab308" },
+  { k: "printing", label: "В печати", color: "#a855f7" },
+  { k: "shipped", label: "Отправлены", color: "#06b6d4" },
+  { k: "done", label: "Выполнены", color: "#22c55e" },
+  { k: "cancelled", label: "Отменены", color: "#ef4444" },
 ];
-
-export default function Orders({ S }: any) {
+export default function Orders() {
   const [orders, setOrders] = useState<any[]>([]);
   const [selected, setSelected] = useState<any>(null);
   const load = () => adminApi.orders().then(setOrders);
   useEffect(() => { load(); }, []);
-
-  const update = async (id: number, status: string) => { await adminApi.updateOrder(id, { status }); load(); setSelected(null); };
-  const cancel = async (id: number) => { if(confirm("Отменить заказ?")) { await adminApi.cancelOrder(id); load(); setSelected(null); } };
-
+  const update = async (id: number, data: any) => { await adminApi.updateOrder(id, data); load(); setSelected(null); };
+  const cancel = async (id: number) => { if(confirm("Отменить?")) { await adminApi.cancelOrder(id); load(); setSelected(null); } };
   return (
     <div>
-      <h1 style={{ marginBottom: 24, color: "#111827", fontSize: 28, fontWeight: 800 }}>Заказы</h1>
-      <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 20, alignItems: "flex-start" }}>
+      <h1 style={{ marginBottom: 20 }}>Заказы</h1>
+      <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 20 }}>
         {STATUSES.map(st => {
           const list = orders.filter(o => o.status === st.k);
           return (
-            <div key={st.k} onDragOver={e => e.preventDefault()} onDrop={(e) => { const id = e.dataTransfer.getData("id"); if(id) update(Number(id), st.k); }} style={{ minWidth: 300, background: "#f3f4f6", padding: 12, borderRadius: 12, minHeight: 200 }}>
-              <h3 style={{ fontSize: 14, marginBottom: 12, color: "#4b5563", display: "flex", justifyContent: "space-between", fontWeight: 600 }}>
-                {st.label} <span style={{ background: st.color, color: "#fff", padding: "2px 8px", borderRadius: 12, fontSize: 12 }}>{list.length}</span>
-              </h3>
+            <div key={st.k} style={{ minWidth: 280, background: "#f1f5f9", padding: 12, borderRadius: 12 }}>
+              <h3 style={{ fontSize: 14, marginBottom: 10, color: "#475569", display: "flex", justifyContent: "space-between" }}>{st.label} <span style={{ background: st.color, color: "#fff", padding: "2px 8px", borderRadius: 10, fontSize: 12 }}>{list.length}</span></h3>
               {list.map(o => (
-                <div key={o.id} draggable onDragStart={e => e.dataTransfer.setData("id", o.id)} onClick={() => setSelected(o)} style={{ background: "#fff", padding: 16, marginBottom: 10, borderRadius: 10, cursor: "grab", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", borderLeft: `4px solid ${st.color}` }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: 12, color: "#6b7280", fontWeight: 600 }}><span>#{o.id}</span> <span>{new Date(o.created_at).toLocaleDateString("ru-RU")}</span></div>
-                  <div style={{ fontWeight: 700, fontSize: 15, color: "#111827", marginBottom: 4 }}>{o.contact_name}</div>
-                  <div style={{ fontSize: 14, color: "#4f46e5", fontWeight: 600 }}>{o.total.toLocaleString()} сум</div>
+                <div key={o.id} onClick={() => setSelected(o)} style={{ background: "#fff", padding: 12, marginBottom: 8, borderRadius: 8, cursor: "pointer", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", borderLeft: `4px solid ${st.color}` }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#64748b" }}><b>#{o.id}</b> <span>{new Date(o.created_at).toLocaleDateString()}</span></div>
+                  <div style={{ fontWeight: 600, marginTop: 4 }}>{o.contact_name}</div>
+                  <div style={{ fontSize: 13, color: "#475569", marginTop: 4 }}>{o.total} сум</div>
                 </div>
               ))}
             </div>
@@ -41,23 +38,15 @@ export default function Orders({ S }: any) {
       </div>
       {selected && (
         <Modal title={`Заказ #${selected.id}`} onClose={() => setSelected(null)}>
-          <div style={{ marginBottom: 24, lineHeight: 1.6, color: "#374151" }}>
-            <div><b>Клиент:</b> {selected.contact_name} ({selected.contact_phone})</div>
-            <div><b>Сумма:</b> <span style={{color: "#4f46e5", fontWeight: 700}}>{selected.total} {selected.currency}</span></div>
-            <div><b>Дата:</b> {new Date(selected.created_at).toLocaleString("ru-RU")}</div>
-            {selected.address && <div><b>Адрес:</b> {selected.address}</div>}
-            {selected.comment && <div><b>Коммент:</b> {selected.comment}</div>}
-            <div style={{marginTop: 12, padding: 12, background: "#f9fafb", borderRadius: 8}}>
-              <b>Товары:</b>
-              {selected.items && selected.items.map((i:any) => <div key={i.product_id}>Товар #{i.product_id} × {i.quantity} = {i.price} сум</div>)}
-            </div>
-            {selected.custom_url && <div style={{marginTop: 12, padding: 12, background: "#eff6ff", borderRadius: 8}}>🖨 <b>Кастом:</b> <a href={selected.custom_url} target="_blank">Ссылка</a>, {selected.custom_weight}г, {selected.custom_color}</div>}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+            <div><div style={{ fontSize: 12, color: "#64748b" }}>Клиент</div><div style={{ fontWeight: 600 }}>{selected.contact_name}</div></div>
+            <div><div style={{ fontSize: 12, color: "#64748b" }}>Телефон</div><div style={{ fontWeight: 600 }}>{selected.contact_phone}</div></div>
+            <div><div style={{ fontSize: 12, color: "#64748b" }}>Сумма</div><div style={{ fontWeight: 600, color: "#4f46e5" }}>{selected.total} сум</div></div>
+            <div><div style={{ fontSize: 12, color: "#64748b" }}>Дата</div><div style={{ fontWeight: 600 }}>{new Date(selected.created_at).toLocaleString()}</div></div>
           </div>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            {STATUSES.filter(s => s.k !== selected.status && s.k !== "cancelled").map(s => (
-              <button key={s.k} onClick={() => update(selected.id, s.k)} style={{ ...S.btn, background: s.color, padding: "8px 14px", fontSize: 13 }}>{s.label}</button>
-            ))}
-            {selected.status !== "cancelled" && <button onClick={() => cancel(selected.id)} style={S.btnDanger}>Отменить</button>}
+          <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
+            {selected.status !== "done" && selected.status !== "cancelled" && <button onClick={() => update(selected.id, { status: "done" })} style={{ padding: 10, background: "#22c55e", color: "#fff", border: 0, borderRadius: 8, cursor: "pointer" }}>Завершить</button>}
+            <button onClick={() => cancel(selected.id)} style={{ padding: 10, background: "#ef4444", color: "#fff", border: 0, borderRadius: 8, cursor: "pointer" }}>Отменить</button>
           </div>
         </Modal>
       )}

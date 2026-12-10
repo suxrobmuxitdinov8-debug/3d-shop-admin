@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../api";
-export default function Promos({ S }: any) {
+export default function Promos() {
   const [list, setList] = useState<any[]>([]);
   const [code, setCode] = useState(""); const [percent, setPercent] = useState(10);
   const load = () => adminApi.promos().then(setList);
@@ -8,16 +8,18 @@ export default function Promos({ S }: any) {
   const create = async () => { await adminApi.createPromo({ code, discount_percent: percent }); setCode(""); load(); };
   return (
     <div>
-      <h1 style={{ marginBottom: 24, color: "#111827", fontSize: 28, fontWeight: 800 }}>Промокоды</h1>
-      <div style={S.card}>
-        <h3>Новый промокод</h3>
-        <div style={{display: "flex", gap: 12}}>
-          <input placeholder="ПРОМОКОД" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} style={S.input} />
-          <input type="number" placeholder="Скидка %" value={percent} onChange={e=>setPercent(Number(e.target.value))} style={S.input} />
-        </div>
-        <button onClick={create} style={S.btn}>Создать код</button>
+      <h1 style={{ marginBottom: 20 }}>Промокоды</h1>
+      <div style={{ background: "#fff", padding: 20, borderRadius: 12, marginBottom: 20 }}>
+        <input placeholder="КОД" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} style={{ padding: 10, border: "1px solid #e2e8f0", borderRadius: 8, marginRight: 8 }} />
+        <input type="number" placeholder="Скидка %" value={percent} onChange={e=>setPercent(+e.target.value)} style={{ padding: 10, border: "1px solid #e2e8f0", borderRadius: 8, marginRight: 8 }} />
+        <button onClick={create} style={{ padding: 10, background: "#4f46e5", color: "#fff", border: 0, borderRadius: 8, cursor: "pointer" }}>Создать</button>
       </div>
-      <div style={S.card}><table style={S.table}><thead><tr><th style={S.th}>Код</th><th style={S.th}>Скидка</th><th style={S.th}>Статус</th></tr></thead><tbody>{list.map(p => <tr key={p.id}><td style={S.td}><b style={{fontSize: 16}}>{p.code}</b></td><td style={S.td}>{p.discount_percent}%</td><td style={S.td}><span style={{color: "green"}}>Активен</span></td></tr>)}</tbody></table></div>
+      <div style={{ background: "#fff", borderRadius: 12, overflow: "hidden" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead style={{ background: "#f8fafc" }}><tr><th style={{ padding: 12 }}>Код</th><th style={{ padding: 12 }}>Скидка</th></tr></thead>
+          <tbody>{list.map(p => <tr key={p.id} style={{ borderTop: "1px solid #e2e8f0" }}><td style={{ padding: 12 }}>{p.code}</td><td style={{ padding: 12 }}>{p.discount_percent}%</td></tr>)}</tbody>
+        </table>
+      </div>
     </div>
   );
 }
