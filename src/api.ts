@@ -23,6 +23,7 @@ export const adminApi = {
   deletePromo: (id: number) => adminReq(`/api/admin/promos/${id}`, { method: "DELETE" }),
   news: () => adminReq<any[]>("/api/admin/news"),
   createNews: (b: any) => adminReq<any>("/api/admin/news", { method: "POST", body: JSON.stringify(b) }),
+  deleteNews: (id: number) => adminReq(`/api/admin/news/${id}`, { method: "DELETE" }),
   getStatus: () => fetch(`${API}/api/products/meta/status`).then(r => r.json()),
   setStatus: (b: any) => adminReq("/api/admin/store-status", { method: "POST", body: JSON.stringify(b) }),
   dashboard: () => adminReq<any>("/api/admin/dashboard"),
