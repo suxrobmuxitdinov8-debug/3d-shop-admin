@@ -4,7 +4,17 @@ function getSecret(): string { return localStorage.getItem("adminSecret") || "";
 async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
   const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
   const headers: Record<string, string> = { "X-Admin-Secret": getSecret(), ...(isFormData ? {} : { "Content-Type": "application/json" }), ...(init.headers as Record<string, string> | undefined) };
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 45000);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...init, headers, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error("Сервер долго не отвечает. Нажмите «Обновить» через минуту.");
+    throw new Error("Не удалось связаться с сервером. Проверьте подключение и попробуйте ещё раз.");
+  } finally {
+    window.clearTimeout(timeout);
+  }
   if (res.status === 401 || res.status === 403) { localStorage.removeItem("adminSecret"); window.location.reload(); throw new Error("Ошибка авторизации"); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.detail || `Ошибка (${res.status})`);

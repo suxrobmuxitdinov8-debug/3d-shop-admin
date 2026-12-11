@@ -36,6 +36,7 @@ export default function App() {
       {activeTab === "promos" && <Promos notify={notify} />}
       {activeTab === "news" && <News notify={notify} />}
       {activeTab === "settings" && <Settings notify={notify} />}
+      {["production", "finance", "analytics"].includes(activeTab) && <section style={{ padding: 28, background: "#fff", border: "1px solid #e5e9f2", borderRadius: 16 }}><h1 style={{ margin: "0 0 8px", fontSize: 22 }}>{({ production: "Производство", finance: "Финансы", analytics: "Аналитика" } as Record<string, string>)[activeTab]}</h1><p style={{ margin: 0, color: "#667085" }}>Этот раздел пока не подключён.</p></section>}
     </Layout>
   );
 }
