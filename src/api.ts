@@ -1,32 +1,32 @@
-const API = import.meta.env.VITE_API_BASE;
-const getKey = () => localStorage.getItem("adminSecret") || "";
-export async function adminReq<T>(path: string, opts: RequestInit = {}): Promise<T> {
-  const r = await fetch(`${API}${path}`, { ...opts, headers: { "Content-Type": "application/json", "X-Admin-Secret": getKey(), ...(opts.headers || {}) } });
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
+import type { CrmUser, Filament, NewsItem, Order, Product, PromoCode, StoreSetting } from "./types";
+const API_BASE = "https://threed-shop-backend.onrender.com";
+function getSecret(): string { return localStorage.getItem("adminSecret") || ""; }
+async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
+  const headers: Record<string, string> = { "X-Admin-Secret": getSecret(), ...(isFormData ? {} : { "Content-Type": "application/json" }), ...(init.headers as Record<string, string> | undefined) };
+  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
+  if (res.status === 401 || res.status === 403) { localStorage.removeItem("adminSecret"); window.location.reload(); throw new Error("Ошибка авторизации"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data?.detail || `Ошибка (${res.status})`);
+  return data as T;
 }
 export const adminApi = {
-  products: () => adminReq<any[]>("/api/admin/products"),
-  createProduct: (b: any) => adminReq<any>("/api/admin/products", { method: "POST", body: JSON.stringify(b) }),
-  updateProduct: (id: number, b: any) => adminReq<any>(`/api/admin/products/${id}`, { method: "PUT", body: JSON.stringify(b) }),
-  deleteProduct: (id: number) => adminReq<any>(`/api/admin/products/${id}`, { method: "DELETE" }),
-  orders: () => adminReq<any[]>("/api/admin/orders"),
-  updateOrder: (id: number, b: any) => adminReq<any>(`/api/admin/orders/${id}`, { method: "PUT", body: JSON.stringify(b) }),
-  cancelOrder: (id: number) => adminReq(`/api/admin/orders/${id}/cancel`, { method: "PUT" }),
-  users: () => adminReq<any[]>("/api/admin/users"),
-  updateUser: (id: number, b: any) => adminReq(`/api/admin/users/${id}/rate`, { method: "POST", body: JSON.stringify(b) }),
-  filaments: () => adminReq<any[]>("/api/admin/filaments"),
-  createFilament: (b: any) => adminReq<any>("/api/admin/filaments", { method: "POST", body: JSON.stringify(b) }),
-  deleteFilament: (id: number) => adminReq(`/api/admin/filaments/${id}`, { method: "DELETE" }),
-  promos: () => adminReq<any[]>("/api/admin/promos"),
-  createPromo: (b: any) => adminReq<any>("/api/admin/promos", { method: "POST", body: JSON.stringify(b) }),
-  deletePromo: (id: number) => adminReq(`/api/admin/promos/${id}`, { method: "DELETE" }),
-  news: () => adminReq<any[]>("/api/admin/news"),
-  createNews: (b: any) => adminReq<any>("/api/admin/news", { method: "POST", body: JSON.stringify(b) }),
-  deleteNews: (id: number) => adminReq(`/api/admin/news/${id}`, { method: "DELETE" }),
-  getStatus: () => fetch(`${API}/api/products/meta/status`).then(r => r.json()),
-  setStatus: (b: any) => adminReq("/api/admin/store-status", { method: "POST", body: JSON.stringify(b) }),
-  dashboard: () => adminReq<any>("/api/admin/dashboard"),
-  chart: () => adminReq<any[]>("/api/admin/chart"),
-  analytics: () => adminReq<any>("/api/admin/analytics"),
+  products: () => req<Product[]>("/api/admin/products"),
+  createProduct: (payload: Omit<Product, "id">) => req<Product>("/api/admin/products", { method: "POST", body: JSON.stringify(payload) }),
+  deleteProduct: (id: number) => req<{ ok: boolean }>(`/api/admin/products/${id}`, { method: "DELETE" }),
+  uploadImage: async (file: File): Promise<string> => { const fd = new FormData(); fd.append("file", file); const out = await req<{ url: string }>("/api/admin/products/upload", { method: "POST", body: fd }); return out.url; },
+  orders: () => req<Order[]>("/api/admin/orders"),
+  updateOrder: (id: number, payload: { status?: string; print_cost?: number; priority?: string }) => req<{ ok: boolean }>(`/api/admin/orders/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+  cancelOrder: (id: number) => req<{ ok: boolean }>(`/api/admin/orders/${id}/cancel`, { method: "PUT" }),
+  users: () => req<CrmUser[]>("/api/admin/users"),
+  updateUser: (id: number, payload: { rating?: number; notes?: string; tags?: string }) => req<{ ok: boolean }>(`/api/admin/users/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+  filaments: () => req<Filament[]>("/api/admin/filaments"),
+  createFilament: (payload: { color: string; material: string; grams_total: number; grams_left: number; cost_per_gram: number }) => req<{ merged: boolean; filament: Filament }>("/api/admin/filaments", { method: "POST", body: JSON.stringify(payload) }),
+  promos: () => req<PromoCode[]>("/api/admin/promos"),
+  createPromo: (payload: { code: string; discount_percent: number; max_uses: number }) => req<PromoCode>("/api/admin/promos", { method: "POST", body: JSON.stringify(payload) }),
+  news: () => req<NewsItem[]>("/api/admin/news"),
+  createNews: (payload: { title: string; body: string; is_published: boolean }) => req<NewsItem>("/api/admin/news", { method: "POST", body: JSON.stringify(payload) }),
+  deleteNews: (id: number) => req<{ ok: boolean }>(`/api/admin/news/${id}`, { method: "DELETE" }),
+  getSettings: () => req<StoreSetting>("/api/admin/settings"),
+  updateSettings: (payload: StoreSetting) => req<StoreSetting>("/api/admin/settings", { method: "PUT", body: JSON.stringify(payload) }),
 };

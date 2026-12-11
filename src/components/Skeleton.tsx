@@ -1,11 +1,3 @@
-export default function Skeleton({ width = "100%", height = 20, borderRadius = 6, style = {} }: any) {
-  return (
-    <div style={{
-      width, height, borderRadius,
-      background: "linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%)",
-      backgroundSize: "200% 100%",
-      animation: "pulse 1.5s infinite",
-      ...style
-    }} />
-  );
+export default function Skeleton({ rows = 4, height = 44 }: { rows?: number; height?: number }) {
+  return (<div style={{ display: "flex", flexDirection: "column", gap: 10 }}>{Array.from({ length: rows }).map((_, idx) => (<div key={idx} style={{ height, width: "100%", borderRadius: 8, background: "#f3f4f6", border: "1px solid #e5e7eb" }} />))}</div>);
 }
