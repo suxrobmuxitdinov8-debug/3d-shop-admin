@@ -1,4 +1,4 @@
-export type OrderStatusType = "new" | "printing" | "shipped" | "done" | "cancelled";
+export type OrderStatusType = "new" | "confirmed" | "printing" | "shipped" | "done" | "cancelled";
 export interface Product { id: number; title: string; price: number; image_url: string; creality_url: string; stock: number; weight_grams: number; }
 export interface OrderItem { id: number; product_id: number | null; quantity: number; price: number; }
 export interface Order { id: number; user_id: number | null; status: OrderStatusType; total: number; contact_name: string; contact_phone: string; address: string; custom_url: string; custom_weight: number; custom_color: string; print_cost: number; priority: string; promo_code: string; created_at: string; items: OrderItem[]; }

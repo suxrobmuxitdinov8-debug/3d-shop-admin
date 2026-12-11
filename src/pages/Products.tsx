@@ -6,10 +6,13 @@ export default function Products({ notify }: { notify: (msg: string, kind?: "ok"
   const [products, setProducts] = useState<Product[]>([]); const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState(""); const [price, setPrice] = useState(""); const [stock, setStock] = useState(""); const [weightGrams, setWeightGrams] = useState("50"); const [crealityUrl, setCrealityUrl] = useState(""); const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false); const [creating, setCreating] = useState(false); const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const load = async () => { setLoading(true); try { const data = await adminApi.products(); setProducts(Array.isArray(data) ? data : []); } catch (e: any) { notify(e?.message || "Ошибка", "err"); } finally { setLoading(false); } };
   useEffect(() => { load(); }, []);
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => { const file = e.target.files?.[0]; if (!file || uploading) return; setUploading(true); try { const url = await adminApi.uploadImage(file); setImageUrl(url); notify("Фото загружено", "ok"); } catch (err: any) { notify(err?.message || "Ошибка загрузки фото", "err"); } finally { setUploading(false); e.target.value = ""; } };
-  const handleCreate = async (e: React.FormEvent) => { e.preventDefault(); if (creating || uploading) return; if (!title.trim() || !price || !stock) { notify("Заполните поля", "err"); return; } setCreating(true); try { await adminApi.createProduct({ title: title.trim(), price: Number(price), stock: Number(stock), weight_grams: Number(weightGrams || 50), creality_url: crealityUrl.trim(), image_url: imageUrl.trim() }); setTitle(""); setPrice(""); setStock(""); setWeightGrams("50"); setCrealityUrl(""); setImageUrl(""); notify("Товар создан", "ok"); await load(); } catch (err: any) { notify(err?.message || "Ошибка", "err"); } finally { setCreating(false); } };
+  const resetForm = () => { setEditingId(null); setTitle(""); setPrice(""); setStock(""); setWeightGrams("50"); setCrealityUrl(""); setImageUrl(""); };
+  const handleCreate = async (e: React.FormEvent) => { e.preventDefault(); if (creating || uploading) return; if (!title.trim() || price === "" || stock === "" || Number(price) <= 0 || Number(stock) < 0) { notify("Введите название, цену больше нуля и остаток от нуля", "err"); return; } setCreating(true); try { const payload = { title: title.trim(), price: Number(price), stock: Number(stock), weight_grams: Number(weightGrams || 50), creality_url: crealityUrl.trim(), image_url: imageUrl.trim() }; if (editingId !== null) { await adminApi.updateProduct(editingId, payload); notify("Товар обновлён", "ok"); } else { await adminApi.createProduct(payload); notify("Товар создан", "ok"); } resetForm(); await load(); } catch (err: any) { notify(err?.message || "Ошибка", "err"); } finally { setCreating(false); } };
+  const startEdit = (p: Product) => { setEditingId(p.id); setTitle(p.title); setPrice(String(p.price)); setStock(String(p.stock)); setWeightGrams(String(p.weight_grams || 50)); setCrealityUrl(p.creality_url || ""); setImageUrl(p.image_url || ""); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const handleDelete = async (id: number) => { if (deletingId !== null) return; setDeletingId(id); try { await adminApi.deleteProduct(id); notify("Товар удалён", "ok"); await load(); } catch (err: any) { notify(err?.message || "Ошибка", "err"); } finally { setDeletingId(null); } };
   return (
     <div>
@@ -24,7 +27,8 @@ export default function Products({ notify }: { notify: (msg: string, kind?: "ok"
           {uploading ? "Загрузка..." : imageUrl ? "Фото загружено" : "Загрузить фото"}
           <input type="file" accept="image/*" onChange={handleFileChange} disabled={uploading || creating} style={{ display: "none" }} />
         </label>
-        <button type="submit" disabled={creating || uploading} style={{ padding: "10px 16px", borderRadius: 8, border: 0, background: creating || uploading ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: creating || uploading ? "not-allowed" : "pointer" }}>{creating ? "Загрузка..." : "Добавить"}</button>
+        <button type="submit" disabled={creating || uploading} style={{ padding: "10px 16px", borderRadius: 8, border: 0, background: creating || uploading ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: creating || uploading ? "not-allowed" : "pointer" }}>{creating ? "Загрузка..." : editingId !== null ? "Сохранить товар" : "Добавить"}</button>
+        {editingId !== null && <button type="button" disabled={creating} onClick={resetForm} style={{ padding: "10px 16px", borderRadius: 8, border: "1px solid #dce2ec", background: "#fff", color: "#596579", fontWeight: 600 }}>Отмена</button>}
       </form>
       {loading ? <Skeleton rows={4} height={48} /> : (
         <div style={{ background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, overflow: "hidden" }}>
@@ -39,7 +43,7 @@ export default function Products({ notify }: { notify: (msg: string, kind?: "ok"
                     <td style={{ padding: "12px 16px" }}>{Number(p.price || 0).toLocaleString("ru-RU")} сум</td>
                     <td style={{ padding: "12px 16px" }}>{p.stock} шт</td>
                     <td style={{ padding: "12px 16px", fontSize: 12, color: "#2563eb" }}>{p.creality_url ? <a href={p.creality_url} target="_blank" rel="noreferrer" style={{ color: "#2563eb" }}>Открыть модель</a> : "—"}</td>
-                    <td style={{ padding: "12px 16px", textAlign: "right" }}><button type="button" disabled={isDel} onClick={() => handleDelete(p.id)} style={{ padding: "7px 12px", borderRadius: 8, border: "1px solid #fecaca", background: "#ffffff", color: "#dc2626", fontWeight: 600, fontSize: 12, cursor: isDel ? "not-allowed" : "pointer" }}>{isDel ? "Загрузка..." : "Удалить"}</button></td>
+                    <td style={{ padding: "12px 16px", textAlign: "right", whiteSpace: "nowrap" }}><button type="button" disabled={isDel || creating} onClick={() => startEdit(p)} style={{ padding: "7px 10px", marginRight: 6, borderRadius: 8, border: "1px solid #dce6f8", background: "#fff", color: "#2059ce", fontWeight: 600, fontSize: 12 }}>Изменить</button><button type="button" disabled={isDel || creating} onClick={() => handleDelete(p.id)} style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid #fecaca", background: "#ffffff", color: "#dc2626", fontWeight: 600, fontSize: 12, cursor: isDel ? "not-allowed" : "pointer" }}>{isDel ? "Загрузка..." : "Удалить"}</button></td>
                   </tr>
                 );
               })}

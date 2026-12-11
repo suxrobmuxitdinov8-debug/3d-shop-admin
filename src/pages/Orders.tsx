@@ -11,9 +11,9 @@ export default function Orders({ notify }: { notify: (msg: string, kind?: "ok" |
   const moveStatus = async (order: Order, nextStatus: string) => { if (submitting) return; setSubmitting(true); try { await adminApi.updateOrder(order.id, { status: nextStatus }); notify("Статус обновлён", "ok"); await load(); setSelected(null); } catch (e: any) { notify(e?.message || "Ошибка", "err"); } finally { setSubmitting(false); } };
   const cancelOrder = async (orderId: number) => { if (submitting) return; setSubmitting(true); try { await adminApi.cancelOrder(orderId); notify("Заказ отменён", "ok"); await load(); setSelected(null); } catch (e: any) { notify(e?.message || "Нельзя отменить", "err"); } finally { setSubmitting(false); } };
   const renderStageButton = (order: Order) => {
-    if (order.status === "new") return <button type="button" disabled={submitting} onClick={() => moveStatus(order, "printing")} style={{ padding: "9px 14px", borderRadius: 8, border: 0, background: submitting ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: submitting ? "not-allowed" : "pointer" }}>{submitting ? "Загрузка..." : "Начать печать"}</button>;
+    if (order.status === "new" || order.status === "confirmed") return <button type="button" disabled={submitting} onClick={() => moveStatus(order, "printing")} style={{ padding: "9px 14px", borderRadius: 8, border: 0, background: submitting ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: submitting ? "not-allowed" : "pointer" }}>{submitting ? "Загрузка..." : "Начать печать"}</button>;
     if (order.status === "printing") return <button type="button" disabled={submitting} onClick={() => moveStatus(order, "shipped")} style={{ padding: "9px 14px", borderRadius: 8, border: 0, background: submitting ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: submitting ? "not-allowed" : "pointer" }}>{submitting ? "Загрузка..." : "Завершить печать"}</button>;
-    if (order.status === "shipped") return <button type="button" disabled={submitting} onClick={() => moveStatus(order, "done")} style={{ padding: "9px 14px", borderRadius: 8, border: 0, background: submitting ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: submitting ? "not-allowed" : "pointer" }}>{submitting ? "Загрузка..." : "Отправить"}</button>;
+    if (order.status === "shipped") return <button type="button" disabled={submitting} onClick={() => moveStatus(order, "done")} style={{ padding: "9px 14px", borderRadius: 8, border: 0, background: submitting ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: submitting ? "not-allowed" : "pointer" }}>{submitting ? "Загрузка..." : "Отправлено"}</button>;
     return null;
   };
   return (
@@ -23,9 +23,9 @@ export default function Orders({ notify }: { notify: (msg: string, kind?: "ok" |
         <button type="button" disabled={loading} onClick={load} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #d1d5db", background: "#ffffff", color: "#111827", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer" }}>{loading ? "Загрузка..." : "Обновить"}</button>
       </div>
       {loading ? <Skeleton rows={3} height={140} /> : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(220px, 1fr))", gap: 14, alignItems: "start" }}>
+        <div className="admin-kanban" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(220px, 1fr))", gap: 14, alignItems: "start" }}>
           {KANBAN_COLS.map((col) => {
-            const list = orders.filter((o) => o.status === col.key);
+            const list = orders.filter((o) => col.key === "new" ? o.status === "new" || o.status === "confirmed" : o.status === col.key);
             return (
               <div key={col.key} style={{ background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, padding: 14, minHeight: 260 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
@@ -38,6 +38,7 @@ export default function Orders({ notify }: { notify: (msg: string, kind?: "ok" |
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}><strong style={{ color: "#2563eb" }}>#{o.id}</strong><span style={{ fontWeight: 700, color: "#111827" }}>{Number(o.total || 0).toLocaleString("ru-RU")} сум</span></div>
                       <div style={{ fontWeight: 600, fontSize: 13, color: "#111827" }}>{o.contact_name || "Клиент"}</div>
                       <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>{o.contact_phone || "—"}</div>
+                      <div style={{ marginTop: 10 }} onClick={e => e.stopPropagation()}>{renderStageButton(o)}</div>
                     </div>
                   ))}
                 </div>
@@ -58,7 +59,7 @@ export default function Orders({ notify }: { notify: (msg: string, kind?: "ok" |
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             {renderStageButton(selected)}
-            {selected.status !== "cancelled" && selected.status !== "done" && (
+            {selected.status === "new" && Date.now() - new Date(selected.created_at).getTime() <= 3 * 60 * 60 * 1000 && (
               <button type="button" disabled={submitting} onClick={() => cancelOrder(selected.id)} style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #fecaca", background: "#ffffff", color: "#dc2626", fontWeight: 600, cursor: submitting ? "not-allowed" : "pointer", marginLeft: "auto" }}>{submitting ? "Загрузка..." : "Отменить заказ"}</button>
             )}
           </div>

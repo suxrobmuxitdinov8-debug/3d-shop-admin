@@ -34,6 +34,7 @@ export default function Inventory({ notify }: { notify: (msg: string, kind?: "ok
   const [grams, setGrams] = useState("");
   const [costPerGram, setCostPerGram] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -76,6 +77,14 @@ export default function Inventory({ notify }: { notify: (msg: string, kind?: "ok
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (deletingId !== null) return;
+    setDeletingId(id);
+    try { await adminApi.deleteFilament(id); notify("Катушка удалена", "ok"); await load(); }
+    catch (e) { notify(e instanceof Error ? e.message : "Не удалось удалить катушку", "err"); }
+    finally { setDeletingId(null); }
   };
 
   return (
@@ -171,6 +180,7 @@ export default function Inventory({ notify }: { notify: (msg: string, kind?: "ok
                 <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Материал</th>
                 <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Остаток (г)</th>
                 <th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Цена за 1г (сум)</th>
+                <th style={{ padding: "12px 16px", textAlign: "right", fontSize: 12, color: "#4b5563" }}>Действие</th>
               </tr>
             </thead>
             <tbody>
@@ -180,6 +190,7 @@ export default function Inventory({ notify }: { notify: (msg: string, kind?: "ok
                   <td style={{ padding: "12px 16px" }}>{s.material}</td>
                   <td style={{ padding: "12px 16px", fontWeight: 600 }}>{s.grams_left} г</td>
                   <td style={{ padding: "12px 16px" }}>{Number(s.cost_per_gram || 0).toLocaleString("ru-RU")} сум</td>
+                  <td style={{ padding: "12px 16px", textAlign: "right" }}><button type="button" disabled={deletingId !== null} onClick={() => void handleDelete(s.id)} style={{ padding: "7px 10px", border: "1px solid #f1d3d3", borderRadius: 8, background: "#fff", color: "#b33a3a", fontWeight: 650 }}>{deletingId === s.id ? "Загрузка..." : "Удалить"}</button></td>
                 </tr>
               ))}
             </tbody>
