@@ -1,33 +1,21 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../api";
-export default function Settings() {
-  const [st, setSt] = useState<any>({ orders_open: true, available_colors: "", cost_per_gram: 500, banner_text: "", banner_image: "", banner_active: false });
-  const [msg, setMsg] = useState("");
-  useEffect(() => { adminApi.getStatus().then(d => setSt({ ...st, ...d })).catch(()=>{}); }, []);
-  const save = async () => { try { await adminApi.setStatus(st); setMsg("Сохранено!"); setTimeout(() => setMsg(""), 2000); } catch (e: any) { setMsg(e.message); } };
+import Skeleton from "../components/Skeleton";
+export default function Settings({ notify }: any) {
+  const [form, setForm] = useState<any>({ orders_open: true, cost_per_gram: 250, banner_text: "", banner_image: "", banner_active: false });
+  const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false);
+  useEffect(() => { adminApi.getSettings().then(s => { setForm(s); setLoading(false); }).catch(e => { notify(e?.message, "err"); setLoading(false); }); }, []);
+  const save = async (e: any) => { e.preventDefault(); setBusy(true); try { await adminApi.updateSettings(form); notify("Сохранено"); } catch (e: any) { notify(e?.message, "err"); } finally { setBusy(false); } };
+  if (loading) return <Skeleton rows={3} />;
   return (
     <div>
-      <h1 style={{ marginBottom: 20 }}>Настройки</h1>
-      <div style={{ background: "#fff", padding: 20, borderRadius: 12, marginBottom: 16 }}>
-        <h3>Магазин</h3>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-          <input type="checkbox" checked={st.orders_open} onChange={e => setSt({...st, orders_open: e.target.checked})} />
-          <span>{st.orders_open ? "Открыт" : "Закрыт"}</span>
-        </label>
-        <h3>Цвета (через запятую)</h3>
-        <input value={st.available_colors} onChange={e => setSt({...st, available_colors: e.target.value})} style={{ width: "100%", padding: 10, border: "1px solid #e2e8f0", borderRadius: 8, marginBottom: 12 }} />
-        <h3>Стоимость печати (1 г)</h3>
-        <input type="number" value={st.cost_per_gram} onChange={e => setSt({...st, cost_per_gram: +e.target.value})} style={{ width: "100%", padding: 10, border: "1px solid #e2e8f0", borderRadius: 8, marginBottom: 12 }} />
-        <h3>Баннер</h3>
-        <input placeholder="Текст" value={st.banner_text} onChange={e => setSt({...st, banner_text: e.target.value})} style={{ width: "100%", padding: 10, border: "1px solid #e2e8f0", borderRadius: 8, marginBottom: 8 }} />
-        <input placeholder="URL картинки" value={st.banner_image || ""} onChange={e => setSt({...st, banner_image: e.target.value})} style={{ width: "100%", padding: 10, border: "1px solid #e2e8f0", borderRadius: 8, marginBottom: 8 }} />
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-          <input type="checkbox" checked={st.banner_active} onChange={e => setSt({...st, banner_active: e.target.checked})} />
-          <span>Показывать баннер</span>
-        </label>
-        <button onClick={save} style={{ padding: 10, background: "#4f46e5", color: "#fff", border: 0, borderRadius: 8, cursor: "pointer" }}>Сохранить</button>
-        {msg && <div style={{ marginTop: 8, color: "#22c55e" }}>{msg}</div>}
-      </div>
+      <h1 style={{ marginBottom: 20, fontSize: 22, fontWeight: 700 }}>Настройки</h1>
+      <form onSubmit={save} style={{ background: "#fff", padding: 20, borderRadius: 10, border: "1px solid #e5e7eb", maxWidth: 600, display: "flex", flexDirection: "column", gap: 14 }}>
+        <label style={{ display: "flex", gap: 10, alignItems: "center" }}><input type="checkbox" checked={form.orders_open} onChange={e => setForm({...form, orders_open: e.target.checked})} /> Магазин открыт</label>
+        <label style={{ display: "flex", gap: 10, alignItems: "center" }}><input type="checkbox" checked={form.banner_active} onChange={e => setForm({...form, banner_active: e.target.checked})} /> Показывать баннер</label>
+        <input value={form.banner_text} onChange={e => setForm({...form, banner_text: e.target.value})} placeholder="Текст баннера" style={{ padding: 10, border: "1px solid #d1d5db", borderRadius: 8 }} />
+        <button disabled={busy} type="submit" style={{ padding: "10px 18px", background: "#2563eb", color: "#fff", border: 0, borderRadius: 8, fontWeight: 600, alignSelf: "flex-start" }}>{busy ? "Загрузка..." : "Сохранить"}</button>
+      </form>
     </div>
   );
 }
