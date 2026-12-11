@@ -1,78 +1,52 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "../api";
-import Spinner from "../components/Spinner";
-
-export default function Products({ notify }: any) {
-  const [items, setItems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [title, setTitle] = useState("");
-  const [price, setPrice] = useState("");
-  const [stock, setStock] = useState("");
-  const [creating, setCreating] = useState(false);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
-
-  const toast = (m: string, t: "ok" | "err" = "ok") => { if(notify) notify(m, t); else alert(m); };
-  const load = async () => {
-    setLoading(true);
-    try { const data = await adminApi.products(); setItems(Array.isArray(data) ? data : []); }
-    catch(e:any) { toast(e?.message || "Ошибка загрузки", "err"); } finally { setLoading(false); }
-  };
+import Skeleton from "../components/Skeleton";
+import type { Product } from "../types";
+export default function Products({ notify }: { notify: (msg: string, kind?: "ok" | "err") => void }) {
+  const [products, setProducts] = useState<Product[]>([]); const [loading, setLoading] = useState(true);
+  const [title, setTitle] = useState(""); const [price, setPrice] = useState(""); const [stock, setStock] = useState(""); const [weightGrams, setWeightGrams] = useState("50"); const [crealityUrl, setCrealityUrl] = useState(""); const [imageUrl, setImageUrl] = useState("");
+  const [uploading, setUploading] = useState(false); const [creating, setCreating] = useState(false); const [deletingId, setDeletingId] = useState<number | null>(null);
+  const load = async () => { setLoading(true); try { const data = await adminApi.products(); setProducts(Array.isArray(data) ? data : []); } catch (e: any) { notify(e?.message || "Ошибка", "err"); } finally { setLoading(false); } };
   useEffect(() => { load(); }, []);
-
-  const handleAdd = async (e: any) => {
-    e.preventDefault();
-    if (creating) return;
-    if (!title.trim() || !price || !stock) return toast("Заполните все поля", "err");
-    setCreating(true);
-    try {
-      await adminApi.createProduct({ title: title.trim(), price: Number(price), stock: Number(stock) });
-      setTitle(""); setPrice(""); setStock(""); toast("Товар добавлен"); await load();
-    } catch(e:any) { toast(e?.message || "Ошибка", "err"); } finally { setCreating(false); }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (deletingId !== null) return;
-    setDeletingId(id);
-    try { await adminApi.deleteProduct(id); toast("Товар удалён"); await load(); }
-    catch(e:any) { toast(e?.message || "Ошибка удаления", "err"); } finally { setDeletingId(null); }
-  };
-
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => { const file = e.target.files?.[0]; if (!file || uploading) return; setUploading(true); try { const url = await adminApi.uploadImage(file); setImageUrl(url); notify("Фото загружено", "ok"); } catch (err: any) { notify(err?.message || "Ошибка загрузки фото", "err"); } finally { setUploading(false); e.target.value = ""; } };
+  const handleCreate = async (e: React.FormEvent) => { e.preventDefault(); if (creating || uploading) return; if (!title.trim() || !price || !stock) { notify("Заполните поля", "err"); return; } setCreating(true); try { await adminApi.createProduct({ title: title.trim(), price: Number(price), stock: Number(stock), weight_grams: Number(weightGrams || 50), creality_url: crealityUrl.trim(), image_url: imageUrl.trim() }); setTitle(""); setPrice(""); setStock(""); setWeightGrams("50"); setCrealityUrl(""); setImageUrl(""); notify("Товар создан", "ok"); await load(); } catch (err: any) { notify(err?.message || "Ошибка", "err"); } finally { setCreating(false); } };
+  const handleDelete = async (id: number) => { if (deletingId !== null) return; setDeletingId(id); try { await adminApi.deleteProduct(id); notify("Товар удалён", "ok"); await load(); } catch (err: any) { notify(err?.message || "Ошибка", "err"); } finally { setDeletingId(null); } };
   return (
     <div>
-      <h1 style={{ marginBottom: 24, fontSize: 24, fontWeight: 700, color: "#111827" }}>Товары</h1>
-      <form onSubmit={handleAdd} style={{ display: "flex", gap: 10, background: "#fff", border: "1px solid #e5e7eb", borderRadius: 10, padding: 16, marginBottom: 20 }}>
-        <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Название" disabled={creating} style={{ flex: 1, padding: 10, border: "1px solid #d1d5db", borderRadius: 8 }} />
-        <input type="number" value={price} onChange={e=>setPrice(e.target.value)} placeholder="Цена (сум)" disabled={creating} style={{ width: 150, padding: 10, border: "1px solid #d1d5db", borderRadius: 8 }} />
-        <input type="number" value={stock} onChange={e=>setStock(e.target.value)} placeholder="Остаток (шт)" disabled={creating} style={{ width: 150, padding: 10, border: "1px solid #d1d5db", borderRadius: 8 }} />
-        <button type="submit" disabled={creating} style={{ padding: "10px 18px", background: creating ? "#93c5fd" : "#2563eb", color: "#fff", border: 0, borderRadius: 8, fontWeight: 600, cursor: creating ? "not-allowed" : "pointer" }}>
-          {creating && <Spinner size={14} />} {creating ? "Загрузка..." : "Добавить"}
-        </button>
+      <h1 style={{ margin: "0 0 20px", fontSize: 22, fontWeight: 700, color: "#111827" }}>Товары</h1>
+      <form onSubmit={handleCreate} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, padding: 16, marginBottom: 20 }}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Название" disabled={creating} style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", background: "#ffffff" }} />
+        <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Цена (сум)" disabled={creating} style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", background: "#ffffff" }} />
+        <input type="number" value={stock} onChange={(e) => setStock(e.target.value)} placeholder="Остаток (шт)" disabled={creating} style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", background: "#ffffff" }} />
+        <input type="number" value={weightGrams} onChange={(e) => setWeightGrams(e.target.value)} placeholder="Вес (граммы)" disabled={creating} style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", background: "#ffffff" }} />
+        <input value={crealityUrl} onChange={(e) => setCrealityUrl(e.target.value)} placeholder="Ссылка на Creality" disabled={creating} style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", background: "#ffffff" }} />
+        <label style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "10px 12px", borderRadius: 8, border: "1px dashed #9ca3af", background: "#f9fafb", color: "#374151", fontSize: 13, fontWeight: 600, cursor: uploading ? "not-allowed" : "pointer" }}>
+          {uploading ? "Загрузка..." : imageUrl ? "Фото загружено" : "Загрузить фото"}
+          <input type="file" accept="image/*" onChange={handleFileChange} disabled={uploading || creating} style={{ display: "none" }} />
+        </label>
+        <button type="submit" disabled={creating || uploading} style={{ padding: "10px 16px", borderRadius: 8, border: 0, background: creating || uploading ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: creating || uploading ? "not-allowed" : "pointer" }}>{creating ? "Загрузка..." : "Добавить"}</button>
       </form>
-      <div style={{ background: "#fff", borderRadius: 10, border: "1px solid #e5e7eb", overflow: "hidden" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead style={{ background: "#f9fafb" }}><tr>
-            <th style={{ padding: 12, textAlign: "left", fontSize: 12, color: "#6b7280" }}>Название</th>
-            <th style={{ padding: 12, textAlign: "left", fontSize: 12, color: "#6b7280" }}>Цена (сум)</th>
-            <th style={{ padding: 12, textAlign: "left", fontSize: 12, color: "#6b7280" }}>Остаток (шт)</th>
-            <th style={{ padding: 12, textAlign: "right", fontSize: 12, color: "#6b7280" }}>Действие</th>
-          </tr></thead>
-          <tbody>
-            {loading ? <tr><td colSpan={4} style={{ padding: 20 }}><Spinner size={16} color="#2563eb" /> Загрузка...</td></tr> : 
-              items.map(p => (
-              <tr key={p.id} style={{ borderTop: "1px solid #e5e7eb" }}>
-                <td style={{ padding: 12, fontWeight: 600 }}>{p.title}</td>
-                <td style={{ padding: 12 }}>{Number(p.price).toLocaleString()} сум</td>
-                <td style={{ padding: 12 }}>{p.stock} шт</td>
-                <td style={{ padding: 12, textAlign: "right" }}>
-                  <button disabled={deletingId === p.id} onClick={() => handleDelete(p.id)} style={{ padding: "6px 12px", background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca", borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
-                    {deletingId === p.id ? "Загрузка..." : "Удалить"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {loading ? <Skeleton rows={4} height={48} /> : (
+        <div style={{ background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, overflow: "hidden" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead><tr style={{ background: "#f9fafb", borderBottom: "1px solid #e5e7eb" }}><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Товар</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Цена (сум)</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Остаток (шт)</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Creality</th><th style={{ padding: "12px 16px", textAlign: "right", fontSize: 12, color: "#4b5563" }}>Действие</th></tr></thead>
+            <tbody>
+              {products.map((p) => {
+                const isDel = deletingId === p.id;
+                return (
+                  <tr key={p.id} style={{ borderTop: "1px solid #e5e7eb" }}>
+                    <td style={{ padding: "12px 16px", fontWeight: 600, color: "#111827" }}>{p.title}</td>
+                    <td style={{ padding: "12px 16px" }}>{Number(p.price || 0).toLocaleString("ru-RU")} сум</td>
+                    <td style={{ padding: "12px 16px" }}>{p.stock} шт</td>
+                    <td style={{ padding: "12px 16px", fontSize: 12, color: "#2563eb" }}>{p.creality_url ? <a href={p.creality_url} target="_blank" rel="noreferrer" style={{ color: "#2563eb" }}>Открыть модель</a> : "—"}</td>
+                    <td style={{ padding: "12px 16px", textAlign: "right" }}><button type="button" disabled={isDel} onClick={() => handleDelete(p.id)} style={{ padding: "7px 12px", borderRadius: 8, border: "1px solid #fecaca", background: "#ffffff", color: "#dc2626", fontWeight: 600, fontSize: 12, cursor: isDel ? "not-allowed" : "pointer" }}>{isDel ? "Загрузка..." : "Удалить"}</button></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

@@ -3,46 +3,30 @@ import Layout from "./components/Layout";
 import Dashboard from "./pages/Dashboard";
 import Orders from "./pages/Orders";
 import Products from "./pages/Products";
-import Users from "./pages/Users";
-import Inventory from "./pages/Inventory";
-import Production from "./pages/Production";
-import Finance from "./pages/Finance";
-import Analytics from "./pages/Analytics";
-import Promos from "./pages/Promos";
-import News from "./pages/News";
-import Settings from "./pages/Settings";
 
 export default function App() {
-  const [auth, setAuth] = useState(!!localStorage.getItem("adminSecret"));
-  const [key, setKey] = useState("");
-  const [tab, setTab] = useState("dashboard");
-  const [toast, setToast] = useState<any>(null);
-
-  const notify = (msg: string, type: "ok" | "err" = "ok") => { setToast({ msg, type }); setTimeout(() => setToast(null), 3000); };
-
-  if (!auth) return (
-    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", background: "#f9fafb" }}>
-      <div style={{ background: "#fff", padding: 40, borderRadius: 12, textAlign: "center", width: 360, border: "1px solid #e5e7eb" }}>
-        <h2 style={{ marginBottom: 24, fontSize: 20 }}>Вход в 3D Shop</h2>
-        <input type="password" value={key} onChange={e => setKey(e.target.value)} style={{ width: "100%", padding: 12, border: "1px solid #d1d5db", borderRadius: 8, marginBottom: 12, boxSizing: "border-box" }} placeholder="Ключ" />
-        <button onClick={() => { localStorage.setItem("adminSecret", key); setAuth(true); }} style={{ width: "100%", padding: 12, background: "#2563eb", color: "#fff", border: 0, borderRadius: 8, fontWeight: 600 }}>Войти</button>
+  const [authed, setAuthed] = useState(!!localStorage.getItem("adminSecret"));
+  const [secretInput, setSecretInput] = useState("");
+  const [activeTab, setActiveTab] = useState("orders");
+  const [toast, setToast] = useState<{ msg: string; kind: "ok" | "err" } | null>(null);
+  const notify = (msg: string, kind: "ok" | "err" = "ok") => { setToast({ msg, kind }); window.setTimeout(() => setToast(null), 3200); };
+  if (!authed) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f9fafb", fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif", padding: 16 }}>
+        <div style={{ width: "100%", maxWidth: 360, background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 24 }}>
+          <h2 style={{ margin: "0 0 14px", fontSize: 18, fontWeight: 700, color: "#111827" }}>Вход в 3D-Shop</h2>
+          <input type="password" value={secretInput} onChange={(e) => setSecretInput(e.target.value)} placeholder="X-Admin-Secret" style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", marginBottom: 12 }} />
+          <button type="button" onClick={() => { localStorage.setItem("adminSecret", secretInput.trim()); setAuthed(true); }} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: 0, background: "#2563eb", color: "#ffffff", fontWeight: 600, cursor: "pointer" }}>Войти</button>
+        </div>
       </div>
-    </div>
-  );
-
+    );
+  }
   return (
-    <Layout tab={tab} setTab={setTab} toast={toast}>
-      {tab === "dashboard" && <Dashboard />}
-      {tab === "orders" && <Orders notify={notify} />}
-      {tab === "products" && <Products notify={notify} />}
-      {tab === "users" && <Users notify={notify} />}
-      {tab === "inventory" && <Inventory notify={notify} />}
-      {tab === "production" && <Production />}
-      {tab === "finance" && <Finance />}
-      {tab === "analytics" && <Analytics />}
-      {tab === "promos" && <Promos notify={notify} />}
-      {tab === "news" && <News notify={notify} />}
-      {tab === "settings" && <Settings />}
+    <Layout activeTab={activeTab} setActiveTab={setActiveTab} toast={toast}>
+      {activeTab === "dashboard" && <Dashboard />}
+      {activeTab === "orders" && <Orders notify={notify} />}
+      {activeTab === "products" && <Products notify={notify} />}
+      <div style={{ padding: 20, background: "#fff", borderRadius: 10, border: "1px solid #e5e7eb" }}>Раздел {activeTab} в разработке</div>
     </Layout>
   );
 }
