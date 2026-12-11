@@ -5,7 +5,8 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
   const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
   const headers: Record<string, string> = { "X-Admin-Secret": getSecret(), ...(isFormData ? {} : { "Content-Type": "application/json" }), ...(init.headers as Record<string, string> | undefined) };
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 20000);
+  // The backend can take a while to wake after inactivity; don't abort news/settings writes early.
+  const timeout = window.setTimeout(() => controller.abort(), 60000);
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, { ...init, headers, signal: controller.signal });
@@ -39,6 +40,7 @@ export const adminApi = {
   updatePromo: (id: number, payload: { code: string; discount_percent: number; max_uses: number }) => req<PromoCode>(`/api/admin/promos/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   deletePromo: (id: number) => req<{ ok: boolean }>(`/api/admin/promos/${id}`, { method: "DELETE" }),
   news: () => req<NewsItem[]>("/api/admin/news"),
+  publishedNews: () => req<NewsItem[]>("/api/products/meta/news"),
   createNews: (payload: { title: string; body: string; is_published: boolean }) => req<NewsItem>("/api/admin/news", { method: "POST", body: JSON.stringify(payload) }),
   updateNews: (id: number, payload: { title: string; body: string; is_published: boolean }) => req<NewsItem>(`/api/admin/news/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   deleteNews: (id: number) => req<{ ok: boolean }>(`/api/admin/news/${id}`, { method: "DELETE" }),
