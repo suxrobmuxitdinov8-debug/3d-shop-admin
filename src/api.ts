@@ -26,7 +26,7 @@ export const adminApi = {
   createProduct: (payload: Omit<Product, "id">) => req<Product>("/api/admin/products", { method: "POST", body: JSON.stringify(payload) }),
   updateProduct: (id: number, payload: Omit<Product, "id">) => req<Product>(`/api/admin/products/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   deleteProduct: (id: number) => req<{ ok: boolean }>(`/api/admin/products/${id}`, { method: "DELETE" }),
-  uploadImage: async (file: File): Promise<string> => { const fd = new FormData(); fd.append("file", file); const out = await req<{ url: string }>("/api/admin/products/upload", { method: "POST", body: fd }); return out.url; },
+  uploadImage: async (file: File): Promise<string> => { const fd = new FormData(); fd.append("file", file); const out = await req<{ url: string }>("/api/admin/upload", { method: "POST", body: fd }); return out.url; },
   orders: () => req<Order[]>("/api/admin/orders"),
   updateOrder: (id: number, payload: { status?: string; print_cost?: number; priority?: string }) => req<{ ok: boolean }>(`/api/admin/orders/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   cancelOrder: (id: number) => req<{ ok: boolean }>(`/api/admin/orders/${id}/cancel`, { method: "PUT" }),
