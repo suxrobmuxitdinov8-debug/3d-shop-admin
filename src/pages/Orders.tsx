@@ -54,7 +54,7 @@ export default function Orders({ notify }: { notify: (msg: string, kind?: "ok" |
             <div><strong>Телефон:</strong> {selected.contact_phone || "—"}</div>
             <div><strong>Адрес:</strong> {selected.address || "—"}</div>
             <div><strong>Сумма:</strong> {Number(selected.total || 0).toLocaleString("ru-RU")} сум</div>
-            {selected.custom_url && (<div><strong>Модель Creality:</strong> {selected.custom_url} ({selected.custom_weight} г, {selected.custom_color})</div>)}
+            {selected.custom_url && (<div><strong>Модель Creality:</strong> {selected.custom_url} ({selected.custom_weight ? `${selected.custom_weight} г` : "вес уточнить"}, {selected.custom_color || "цвет не выбран"})</div>)}
             <div><strong>Товары:</strong> {selected.items?.length ? selected.items.map((it) => `#${it.product_id ?? "удалён"} × ${it.quantity}`).join(", ") : "Кастомная печать"}</div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>

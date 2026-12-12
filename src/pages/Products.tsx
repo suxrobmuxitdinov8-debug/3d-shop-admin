@@ -24,22 +24,23 @@ export default function Products({ notify }: { notify: (msg: string, kind?: "ok"
         <input type="number" value={weightGrams} onChange={(e) => setWeightGrams(e.target.value)} placeholder="Вес (граммы)" disabled={creating} style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", background: "#ffffff" }} />
         <input value={crealityUrl} onChange={(e) => setCrealityUrl(e.target.value)} placeholder="Ссылка на Creality" disabled={creating} style={{ padding: "10px 12px", borderRadius: 8, border: "1px solid #d1d5db", background: "#ffffff" }} />
         <label style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "10px 12px", borderRadius: 8, border: "1px dashed #9ca3af", background: "#f9fafb", color: "#374151", fontSize: 13, fontWeight: 600, cursor: uploading ? "not-allowed" : "pointer" }}>
-          {uploading ? "Загрузка..." : imageUrl ? "Фото загружено" : "Загрузить фото"}
-          <input type="file" accept="image/*" onChange={handleFileChange} disabled={uploading || creating} style={{ display: "none" }} />
+          {uploading ? "Загрузка..." : imageUrl ? (editingId !== null ? "Заменить фото" : "Фото загружено") : "Загрузить фото"}
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleFileChange} disabled={uploading || creating} style={{ display: "none" }} />
         </label>
         <button type="submit" disabled={creating || uploading} style={{ padding: "10px 16px", borderRadius: 8, border: 0, background: creating || uploading ? "#93c5fd" : "#2563eb", color: "#ffffff", fontWeight: 600, cursor: creating || uploading ? "not-allowed" : "pointer" }}>{creating ? "Загрузка..." : editingId !== null ? "Сохранить товар" : "Добавить"}</button>
         {editingId !== null && <button type="button" disabled={creating} onClick={resetForm} style={{ padding: "10px 16px", borderRadius: 8, border: "1px solid #dce2ec", background: "#fff", color: "#596579", fontWeight: 600 }}>Отмена</button>}
       </form>
+      {imageUrl && <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 12, marginBottom: 16, border: "1px solid #dce6f8", borderRadius: 10, background: "#fff" }}><img src={imageUrl} alt="Предпросмотр фото товара" style={{ width: 76, height: 76, objectFit: "cover", borderRadius: 9 }} /><span style={{ color: "#536079", fontSize: 13 }}>Предпросмотр выбранного фото. Оно сохранится вместе с товаром.</span><button type="button" onClick={() => setImageUrl("")} style={{ marginLeft: "auto", padding: "7px 10px", border: "1px solid #fecaca", borderRadius: 8, background: "#fff", color: "#b42318" }}>Убрать фото</button></div>}
       {loading ? <Skeleton rows={4} height={48} /> : (
         <div style={{ background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 10, overflow: "hidden" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead><tr style={{ background: "#f9fafb", borderBottom: "1px solid #e5e7eb" }}><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Товар</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Цена (сум)</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Остаток (шт)</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Creality</th><th style={{ padding: "12px 16px", textAlign: "right", fontSize: 12, color: "#4b5563" }}>Действие</th></tr></thead>
+            <thead><tr style={{ background: "#f9fafb", borderBottom: "1px solid #e5e7eb" }}><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Фото</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Товар</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Цена (сум)</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Остаток (шт)</th><th style={{ padding: "12px 16px", textAlign: "left", fontSize: 12, color: "#4b5563" }}>Creality</th><th style={{ padding: "12px 16px", textAlign: "right", fontSize: 12, color: "#4b5563" }}>Действие</th></tr></thead>
             <tbody>
               {products.map((p) => {
                 const isDel = deletingId === p.id;
                 return (
                   <tr key={p.id} style={{ borderTop: "1px solid #e5e7eb" }}>
-                    <td style={{ padding: "12px 16px", fontWeight: 600, color: "#111827" }}>{p.title}</td>
+                    <td style={{ padding: "12px 16px" }}>{p.image_url ? <img src={p.image_url} alt={p.title} style={{ width: 52, height: 52, objectFit: "cover", borderRadius: 8 }} /> : "—"}</td><td style={{ padding: "12px 16px", fontWeight: 600, color: "#111827" }}>{p.title}</td>
                     <td style={{ padding: "12px 16px" }}>{Number(p.price || 0).toLocaleString("ru-RU")} сум</td>
                     <td style={{ padding: "12px 16px" }}>{p.stock} шт</td>
                     <td style={{ padding: "12px 16px", fontSize: 12, color: "#2563eb" }}>{p.creality_url ? <a href={p.creality_url} target="_blank" rel="noreferrer" style={{ color: "#2563eb" }}>Открыть модель</a> : "—"}</td>
